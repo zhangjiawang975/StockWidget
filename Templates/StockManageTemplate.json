@@ -122,6 +122,44 @@
                   "actions": [
                     {
                       "type": "Action.Execute",
+                      "title": "置顶",
+                      "verb": "move_top",
+                      "data": {
+                        "symbol": "${symbol}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "ActionSet",
+                  "actions": [
+                    {
+                      "type": "Action.Execute",
+                      "title": "↑",
+                      "verb": "move_up",
+                      "data": {
+                        "symbol": "${symbol}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "ActionSet",
+                  "actions": [
+                    {
+                      "type": "Action.Execute",
                       "title": "删除",
                       "verb": "remove_stock",
                       "style": "destructive",

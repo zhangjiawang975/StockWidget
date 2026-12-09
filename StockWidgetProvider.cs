@@ -175,6 +175,12 @@ public sealed class StockWidgetProvider : IWidgetProvider, IWidgetProvider2
                 HandleRemoveStock(info, actionInvokedArgs.Data);
                 _ = UpdateWidgetAsync(info.WidgetId, preferCacheFirst: false);
                 break;
+
+            case "move_up":
+            case "move_top":
+                HandleMoveStock(info, actionInvokedArgs.Data, toTop: verb == "move_top");
+                _ = UpdateWidgetAsync(info.WidgetId, preferCacheFirst: false);
+                break;
         }
     }
 
@@ -241,6 +247,34 @@ public sealed class StockWidgetProvider : IWidgetProvider, IWidgetProvider2
                 int totalPages = GetTotalPages(info.Config.Symbols.Count, info.Size);
                 if (info.PageIndex >= totalPages) info.PageIndex = Math.Max(0, totalPages - 1);
                 info.StatusMessage = $"已移除 {target}";
+            }
+        }
+        catch
+        {
+            // Ignore malformed payload
+        }
+    }
+
+    private static void HandleMoveStock(CompactWidgetInfo info, string rawJson, bool toTop)
+    {
+        if (string.IsNullOrWhiteSpace(rawJson)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(rawJson);
+            if (!doc.RootElement.TryGetProperty("symbol", out var symProp)) return;
+            var target = symProp.GetString();
+            if (string.IsNullOrWhiteSpace(target)) return;
+
+            lock (SyncLock)
+            {
+                var list = info.Config.Symbols;
+                int idx = list.FindIndex(s => s.Equals(target, StringComparison.OrdinalIgnoreCase));
+                if (idx <= 0) return;
+                int newIdx = toTop ? 0 : idx - 1;
+                var item = list[idx];
+                list.RemoveAt(idx);
+                list.Insert(newIdx, item);
+                info.StatusMessage = toTop ? $"已将 {item} 置顶" : $"已上移 {item}";
             }
         }
         catch
