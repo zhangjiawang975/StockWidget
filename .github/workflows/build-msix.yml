@@ -47,7 +47,7 @@ jobs:
             /p:Platform=x64 `
             /p:GenerateAppxPackageOnBuild=true `
             /p:AppxPackageSigningEnabled=true `
-            /p:PackageCertificateKeyFile="$PWDuild_cert.pfx" `
+            /p:PackageCertificateKeyFile="$PWD\build_cert.pfx" `
             /p:PackageCertificatePassword="$env:CERT_PWD" `
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
