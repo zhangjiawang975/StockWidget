@@ -44,7 +44,6 @@ jobs:
             /p:GenerateAppxPackageOnBuild=true `
             /p:AppxPackageSigningEnabled=true `
             /p:PackageCertificateThumbprint="$env:CERT_THUMBPRINT" `
-            /p:PackageCertificatePassword="$env:CERT_PWD" `
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
             /p:AppxPackageDir="$PWD\AppPackages"
