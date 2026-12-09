@@ -1,0 +1,76 @@
+name: Build Win11 Stock Widget MSIX
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Create self-signed certificate for sideloading
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate `
+            -Type Custom `
+            -Subject "CN=Win11StockWidgetDev" `
+            -KeyUsage DigitalSignature `
+            -FriendlyName "Win11StockWidgetDev" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $pwd = ConvertTo-SecureString -String "Win11WidgetBuild!" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath "build_cert.pfx" -Password $pwd | Out-Null
+          Export-Certificate -Cert $cert -FilePath "Win11StockWidget.cer" | Out-Null
+
+      - name: Build MSIX Package (x64)
+        shell: pwsh
+        run: |
+          msbuild Win11StockWidget.csproj `
+            /restore `
+            /p:Configuration=Release `
+            /p:Platform=x64 `
+            /p:GenerateAppxPackageOnBuild=true `
+            /p:AppxPackageSigningEnabled=true `
+            /p:PackageCertificateKeyFile="$PWDuild_cert.pfx" `
+            /p:PackageCertificatePassword="Win11WidgetBuild!" `
+            /p:AppxBundle=Never `
+            /p:UapAppxPackageBuildMode=SideloadOnly `
+            /p:AppxPackageDir="$PWD\AppPackages"
+
+      - name: Prepare One-Click Installer Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "release_bundle" | Out-Null
+          $msix = Get-ChildItem -Path "AppPackages" -Recurse -Filter "*.msix" | Select-Object -First 1
+          if (-not $msix) { throw "MSIX package not found in AppPackages" }
+          Copy-Item $msix.FullName -Destination "release_bundle\Win11StockWidget_x64.msix"
+          Copy-Item "Win11StockWidget.cer" -Destination "release_bundle\Win11StockWidget.cer"
+          @'
+          $ErrorActionPreference = "Stop"
+          Set-Location $PSScriptRoot
+          Write-Host "正在导入自签名证书到本机受信任人存储..." -ForegroundColor Cyan
+          Import-Certificate -FilePath ".\Win11StockWidget.cer" -CertStoreLocation "Cert:\LocalMachine\TrustedPeople" | Out-Null
+          Write-Host "正在安装自选股行情小组件 (MSIX)..." -ForegroundColor Cyan
+          Add-AppxPackage -Path ".\Win11StockWidget_x64.msix"
+          Write-Host "安装完成！请按 Win + W 打开左下角小组件栏，点右上角 '+' 添加「自选股行情」。" -ForegroundColor Green
+          Pause
+          '@ | Set-Content -Path "release_bundle\Install.ps1" -Encoding UTF8
+
+      - name: Upload MSIX Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Win11StockWidget-MSIX-x64
+          path: release_bundle/

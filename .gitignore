@@ -1,0 +1,7 @@
+bin/
+obj/
+AppPackages/
+*.pfx
+*.cer
+*.user
+.vs/

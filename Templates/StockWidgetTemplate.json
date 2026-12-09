@@ -1,0 +1,187 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "verticalContentAlignment": "center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "自选股行情",
+              "weight": "Bolder",
+              "size": "Medium",
+              "wrap": false
+            },
+            {
+              "type": "TextBlock",
+              "text": "每5秒刷新 · ${updatedAt}",
+              "size": "Small",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": false
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "center",
+          "items": [
+            {
+              "type": "ActionSet",
+              "actions": [
+                {
+                  "type": "Action.Execute",
+                  "title": "刷新",
+                  "verb": "refresh",
+                  "style": "default"
+                },
+                {
+                  "type": "Action.Execute",
+                  "title": "+ 管理",
+                  "verb": "open_manage",
+                  "style": "positive"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "$when": "${count(stocks) == 0}",
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "还没有添加自选股，点击右上角「+ 管理」添加股票代码。",
+          "isSubtle": true,
+          "wrap": true,
+          "horizontalAlignment": "Center"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "$data": "${stocks}",
+      "separator": true,
+      "spacing": "Small",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "verticalContentAlignment": "center",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "${name}",
+                  "weight": "Bolder",
+                  "size": "Default",
+                  "wrap": false
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "${symbol}",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None",
+                  "wrap": false
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "verticalContentAlignment": "center",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "${price}",
+                  "weight": "Bolder",
+                  "size": "Default",
+                  "horizontalAlignment": "Right",
+                  "wrap": false
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "${changePercent}",
+                  "color": "${changeColor}",
+                  "weight": "Bolder",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "spacing": "None",
+                  "wrap": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet",
+      "$when": "${hasMultiplePages}",
+      "separator": true,
+      "spacing": "Small",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "auto",
+          "items": [
+            {
+              "type": "ActionSet",
+              "actions": [
+                {
+                  "type": "Action.Execute",
+                  "title": "▲ 上一页",
+                  "verb": "prev_page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "verticalContentAlignment": "center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "${pageLabel}",
+              "size": "Small",
+              "isSubtle": true,
+              "horizontalAlignment": "Center",
+              "wrap": false
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "items": [
+            {
+              "type": "ActionSet",
+              "actions": [
+                {
+                  "type": "Action.Execute",
+                  "title": "▼ 下一页",
+                  "verb": "next_page"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
