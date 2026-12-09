@@ -31,11 +31,7 @@ jobs:
             -FriendlyName "Win11StockWidgetDev" `
             -CertStoreLocation "Cert:\CurrentUser\My" `
             -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
-          $plain = [guid]::NewGuid().ToString("N")
-          Add-Content -Path $env:GITHUB_ENV -Value "CERT_PWD=$plain"
-          Write-Host "::add-mask::$plain"
-          $pwd = ConvertTo-SecureString -String $plain -Force -AsPlainText
-          Export-PfxCertificate -Cert $cert -FilePath "build_cert.pfx" -Password $pwd | Out-Null
+          Add-Content -Path $env:GITHUB_ENV -Value "CERT_THUMBPRINT=$($cert.Thumbprint)"
           Export-Certificate -Cert $cert -FilePath "Win11StockWidget.cer" | Out-Null
 
       - name: Build MSIX Package (x64)
@@ -47,7 +43,7 @@ jobs:
             /p:Platform=x64 `
             /p:GenerateAppxPackageOnBuild=true `
             /p:AppxPackageSigningEnabled=true `
-            /p:PackageCertificateKeyFile="$PWD\build_cert.pfx" `
+            /p:PackageCertificateThumbprint="$env:CERT_THUMBPRINT" `
             /p:PackageCertificatePassword="$env:CERT_PWD" `
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
