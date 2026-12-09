@@ -52,8 +52,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "release_bundle" | Out-Null
-          $msix = Get-ChildItem -Path "AppPackages" -Recurse -Filter "*.msix" | Select-Object -First 1
-          if (-not $msix) { throw "MSIX package not found in AppPackages" }
+          $msix = Get-ChildItem -Path "AppPackages*" -Recurse -Filter "*.msix" | Select-Object -First 1
+          if (-not $msix) { throw "MSIX package not found" }
           Copy-Item $msix.FullName -Destination "release_bundle\Win11StockWidget_x64.msix"
           Copy-Item "Win11StockWidget.cer" -Destination "release_bundle\Win11StockWidget.cer"
           @'
